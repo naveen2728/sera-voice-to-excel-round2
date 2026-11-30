@@ -15,9 +15,12 @@ jobs:
           test ! -e .env
           docker compose config --quiet
           docker compose up --build -d
-          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/ -o /tmp/sera-index.html
+          curl --fail --silent --show-error --retry 20 --retry-all-errors --retry-delay 1 http://127.0.0.1:8000/ -o /tmp/sera-index.html
           grep -F 'Try a Telugu example' /tmp/sera-index.html
           docker compose ps
+      - name: Print container logs if startup fails
+        if: failure()
+        run: docker compose logs --no-color
       - name: Clean up
         if: always()
         run: docker compose down
