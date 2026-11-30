@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#153a2e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Sera">
+  <title>Sera Mobile | Voice to Excel</title>
+  <meta name="description" content="Speak or type to add a row to Excel. Pick a tracker and start right away.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.groq.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/static/sera-192.png">
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+  <link rel="stylesheet" href="/static/sera.c113638f5995.css">
+  <link rel="stylesheet" href="/static/trackers.3983b4e3a6c7.css">
+  <link rel="stylesheet" href="/static/phone.958c3d0f04eb.css">
+  <script src="/static/excel.d93c1ceaae2e.js" defer></script>
+  <script src="/static/quick-rows.1b44d8fc1995.js" defer></script>
+  <script src="/static/phone.0207ef7944b6.js" defer></script>
+  <script src="/static/trackers.49e29e9353c9.js" defer></script>
+  <script src="/static/pwa.6de3b7fb366e.js" defer></script>
+</head>
+<body class="tracker-app phone-ui phone-demo">
+  <a class="skip-link" href="#main">Skip to workspace</a>
+  <header class="masthead">
+    <div class="wrap masthead-content">
+      <a class="brand tracker-brand" href="/" aria-label="Sera home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span> Sera</a>
+      <div class="mobile-header-actions">
+        <button type="button" id="voice-settings-open" class="masthead-link">Voice settings</button>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap workspace">
+    <p id="connection-status" class="tracker-status error" role="status" hidden>You’re offline. You can still enter rows and download Excel.</p>
+    <div class="tracker-layout">
+      <aside id="tracker-sidebar" class="card tracker-sidebar" hidden aria-labelledby="library-title">
+        <h2 id="library-title">Your trackers</h2>
+        <button id="new-tracker" class="primary action-save" type="button"><span aria-hidden="true">＋</span> New tracker</button>
+        <p id="library-empty" class="muted">Loading trackers…</p>
+        <ul id="tracker-list" class="tracker-list"></ul>
+        <label class="tracker-picker-label" id="tracker-picker-label" hidden>Open a tracker
+          <select id="tracker-picker"></select>
+        </label>
+      </aside>
+      <div class="tracker-content">
+        <p id="tracker-status" class="tracker-status" role="status" aria-live="polite" aria-atomic="true"></p>
+        <section id="create-screen" aria-labelledby="create-title">
+          <div class="card tracker-panel design-panel">
+            <div class="panel-head">
+              <div>
+                <h1 id="create-title" tabindex="-1">Turn your voice into Excel.</h1>
+                <p class="panel-lead">Tell Sera what you track. It drafts the workbook name, worksheet name, and columns.</p>
+              </div>
+            </div>
+            <form id="describe-form" class="stack composer voice-composer">
+              <div class="tracker-actions voice-lead-actions">
+                <button id="speak-plan" class="primary action-save" type="button" data-dictate="tracker-description" aria-pressed="false" aria-describedby="describe-hint" hidden>
+                  <span id="speak-plan-label">Speak to build</span>
+                </button>
+                <button id="try-telugu-plan" class="text-button" type="button">Try a Telugu example</button>
+              </div>
+              <label for="tracker-description">What do you want to track?</label>
+              <textarea id="tracker-description" rows="3" maxlength="2000" placeholder="Example: Make a tailoring orders tracker with customer, garment, due date, and amount paid." aria-describedby="describe-hint" required></textarea>
+              <p id="describe-hint" class="muted">Prototype demo. Speak a tracker name and columns, or try the Telugu tailoring example. You can edit the results before saving.</p>
+              <div class="tracker-actions voice-plan-actions">
+                <label for="plan-language">Sheet labels
+                  <select id="plan-language">
+                    <option value="auto">Match my description</option>
+                    <option value="en">English</option>
+                    <option value="te">Telugu</option>
+                  </select>
+                </label>
+                <button id="suggest-tracker" class="secondary" type="submit">Build tracker</button>
+                <button class="text-button" type="button" data-audio-picker="tracker-description" hidden>Use audio file</button>
+              </div>
+              <p id="plan-feedback" class="muted" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+          <form id="plan-form" class="stack card tracker-panel plan-editor" hidden>
+            <div class="panel-head"><h2 id="plan-heading" tabindex="-1">Review the workbook</h2></div>
+            <div class="setup-fields">
+              <label>Workbook name<input id="plan-title" maxlength="70" required></label>
+              <label>Worksheet name<input id="plan-sheet" maxlength="31" required></label>
+            </div>
+            <fieldset class="stack">
+              <legend>Columns</legend>
+              <div id="plan-columns" class="stack"></div>
+              <button id="add-column" class="secondary" type="button">Add column</button>
+            </fieldset>
+            <button class="primary action-save" type="submit">Create Excel workbook</button>
+          </form>
+          <section class="starter-area" aria-labelledby="starter-heading">
+            <div class="starter-header">
+              <h2 id="starter-heading">Start with a template</h2>
+              <button class="text-button" type="button" data-template="blank">Custom columns</button>
+            </div>
+            <div class="starters" id="starters">
+              <button class="template-card" type="button" data-template="tailoring">
+                <span class="template-icon tailor-icon" aria-hidden="true">✂</span>
+                <strong>Tailoring orders</strong><small>Garments, measurements, due dates</small>
+              </button>
+              <button class="template-card" type="button" data-template="beauty">
+                <span class="template-icon beauty-icon" aria-hidden="true">✦</span>
+                <strong>Beauty parlour</strong><small>Services, appointments, payments</small>
+              </button>
+              <button class="template-card" type="button" data-template="retail">
+                <span class="template-icon retail-icon" aria-hidden="true">▦</span>
+                <strong>Goods and stock</strong><small>Products, quantities, suppliers</small>
+              </button>
+              <button class="template-card" type="button" data-template="pharmacy">
+                <span class="template-icon pharmacy-icon" aria-hidden="true">＋</span>
+                <strong>Pharmacy inventory</strong><small>Batches, quantities, expiry dates</small>
+              </button>
+              <button class="template-card" type="button" data-template="catering">
+                <span class="template-icon retail-icon" aria-hidden="true">+</span>
+                <strong>Catering bookings</strong><small>Dates, locations, guests, advances</small>
+              </button>
+            </div>
+          </section>
+
+        </section>
+        <section id="row-screen" aria-labelledby="active-title" hidden>
+          <div class="card tracker-panel">
+            <div class="panel-head tracker-file-head">
+              <div><h1 id="active-title" tabindex="-1"></h1><p class="muted" id="active-file"></p></div>
+              <a id="tracker-download" class="secondary download"><span aria-hidden="true">↓</span> Download Excel</a>
+            </div>
+            <form id="row-form" class="stack composer">
+              <label for="row-text">What would you like to add?</label>
+              <textarea id="row-text" rows="3" maxlength="6000" aria-describedby="row-hint" required></textarea>
+              <p id="row-hint" class="muted">Speak or type a row, or try a sample. You can check the fields before saving.</p>
+              <div class="tracker-actions">
+                <button class="primary action-save" type="submit">Review row <span aria-hidden="true">→</span></button>
+                <button id="speak-row" class="secondary" type="button" data-dictate="row-text" aria-pressed="false" hidden>Speak a row</button>
+                <button class="text-button" type="button" data-audio-picker="row-text" hidden>Use audio file</button>
+                <button id="try-example" class="text-button" type="button" hidden>Try an example</button>
+                <button id="edit-row" class="text-button" type="button">Enter fields</button>
+              </div>
+            </form>
+          </div>
+          <form id="row-review" class="stack card tracker-panel plan-editor" hidden>
+            <h3 id="review-title" tabindex="-1">Review the row</h3>
+            <p class="muted">Fill what you know and leave the rest blank.</p>
+            <div id="row-values" class="setup-fields"></div>
+            <div class="tracker-actions">
+              <button id="save-row" class="primary action-save" type="submit">Save row</button>
+              <button id="clear-row" class="text-button" type="button">Clear draft</button>
+            </div>
+          </form>
+          <section id="tracker-history" hidden class="card tracker-panel" aria-labelledby="history-title">
+            <div class="history-heading"><h2 id="history-title">Recent rows</h2><p id="history-count" class="muted"></p></div>
+            <p id="tracker-no-rows" class="muted">Your saved rows appear here.</p>
+            <div id="tracker-table" class="tracker-table" tabindex="0" role="region" aria-label="Recent Excel rows" hidden>
+              <table><thead id="tracker-thead"></thead><tbody id="tracker-tbody"></tbody></table>
+            </div>
+          </section>
+        </section>
+      </div>
+    </div>
+    <footer class="phone-footer">
+      <p>Trackers are saved on this device.</p>
+      <button type="button" id="install-app" class="text-button" aria-haspopup="dialog" hidden>Install Sera</button>
+    </footer>
+  </main>
+  <input id="audio-picker" type="file" accept=".m4a,.mp4,.mp3,.wav,.webm,.ogg,.flac,audio/*" hidden>
+  <dialog id="install-guide" class="install-guide" aria-labelledby="install-title">
+    <h2 id="install-title">Add Sera to your home screen</h2>
+    <dl>
+      <dt>iPhone or iPad</dt>
+      <dd>Open this page in Safari. Tap Share, choose Add to Home Screen, then tap Add. Turn on Open as Web App if offered.</dd>
+      <dt>Android</dt>
+      <dd>Open this page in Chrome. Open the browser menu and choose Install app or Add to Home screen.</dd>
+    </dl>
+    <button type="button" class="primary action-save" autofocus>Done</button>
+  </dialog>
+  <dialog id="voice-settings" class="install-guide" aria-labelledby="voice-settings-title">
+    <form id="voice-settings-form" class="stack" autocomplete="off">
+      <h2 id="voice-settings-title">Voice settings</h2>
+      <label for="speech-language">Phone dictation language</label>
+      <select id="speech-language">
+        <option value="en-IN">English (India)</option>
+        <option value="te-IN">Telugu</option>
+      </select>
+      <details class="phone-details">
+        <summary>Advanced transcription</summary>
+        <label for="groq-key">Groq API key</label>
+        <input type="password" id="groq-key" maxlength="200" autocomplete="new-password" spellcheck="false">
+        <p class="muted">A key enables Groq transcription and AI extraction. Audio and prompts go directly to Groq while the key is active. The key clears when you reload.</p>
+        <p class="muted" id="key-status" role="status">Phone dictation is selected.</p>
+        <button type="button" class="text-button" id="remove-groq-key">Clear key</button>
+      </details>
+      <div class="tracker-actions">
+        <button type="submit" class="primary action-save">Done</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

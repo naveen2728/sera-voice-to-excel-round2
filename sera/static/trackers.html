@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#153a2e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Sera">
+  <title>Sera | Voice to Excel</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/static/sera-192.png">
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+  <link rel="stylesheet" href="/static/sera.css">
+  <link rel="stylesheet" href="/static/trackers.css">
+  <script src="/static/trackers.js" defer></script>
+  <script src="/static/pwa.js" defer></script>
+</head>
+<body class="tracker-app">
+  <a class="skip-link" href="#main">Skip to workspace</a>
+  <header class="masthead">
+    <div class="wrap masthead-content">
+      <a class="brand tracker-brand" href="/" aria-label="Sera home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span> Sera</a>
+      <div class="mobile-header-actions">
+        <a class="masthead-link" href="/catering">Catering bookings <span aria-hidden="true">↗</span></a>
+        <button type="button" id="install-app" class="masthead-link" aria-haspopup="dialog" hidden>Install Sera</button>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap workspace">
+    <p id="connection-status" class="tracker-status error" role="status" hidden>You're offline. Reconnect to the Sera server before saving.</p>
+    <div class="tracker-layout">
+      <aside class="card tracker-sidebar" aria-labelledby="library-title">
+        <h2 id="library-title">Your trackers</h2>
+        <button id="new-tracker" class="primary action-save" type="button"><span aria-hidden="true">＋</span> New tracker</button>
+        <p id="library-empty" class="muted">Loading trackers…</p>
+        <ul id="tracker-list" class="tracker-list"></ul>
+        <label class="tracker-picker-label" id="tracker-picker-label" hidden>Open a tracker
+          <select id="tracker-picker"></select>
+        </label>
+      </aside>
+      <div class="tracker-content">
+        <p id="tracker-status" class="tracker-status" role="status" aria-live="polite" aria-atomic="true"></p>
+        <section id="create-screen" aria-labelledby="create-title">
+          <div class="card tracker-panel design-panel">
+            <div class="panel-head">
+              <div>
+                <h1 id="create-title" tabindex="-1">Speak it into Excel.</h1>
+                <p class="panel-lead">Describe the sheet you need. Sera suggests the columns, and you decide what goes into Excel.</p>
+              </div>
+            </div>
+            <form id="describe-form" class="stack composer">
+            <label for="tracker-description">What do you want to track?</label>
+            <textarea id="tracker-description" rows="3" maxlength="6000" placeholder="A tailoring orders sheet with customer, garment, due date, and amount paid" aria-describedby="describe-hint" required></textarea>
+            <p id="describe-hint" class="muted">Type here or use Wispr Flow with the cursor in this box.</p>
+            <div class="tracker-actions">
+              <button id="suggest-tracker" class="primary action-save" type="submit">Suggest columns with AI <span aria-hidden="true">→</span></button>
+              <button id="speak-plan" class="secondary" type="button" data-dictate="tracker-description" aria-pressed="false" hidden>Record description</button>
+              <button class="text-button" type="button" data-audio-picker="tracker-description" hidden>Use audio file</button>
+            </div>
+            </form>
+          </div>
+          <section class="starter-area" aria-labelledby="starter-heading">
+            <div class="starter-header">
+              <h2 id="starter-heading">Start with a template</h2>
+              <button class="text-button" type="button" data-template="blank">Custom columns</button>
+            </div>
+            <div class="starters" id="starters">
+              <button class="template-card" type="button" data-template="tailoring">
+                <span class="template-icon tailor-icon" aria-hidden="true">✂</span>
+                <strong>Tailoring orders</strong><small>Garments, measurements, due dates</small>
+              </button>
+              <button class="template-card" type="button" data-template="beauty">
+                <span class="template-icon beauty-icon" aria-hidden="true">✦</span>
+                <strong>Beauty parlour</strong><small>Services, appointments, payments</small>
+              </button>
+              <button class="template-card" type="button" data-template="retail">
+                <span class="template-icon retail-icon" aria-hidden="true">▦</span>
+                <strong>Goods and stock</strong><small>Products, quantities, suppliers</small>
+              </button>
+              <button class="template-card" type="button" data-template="pharmacy">
+                <span class="template-icon pharmacy-icon" aria-hidden="true">＋</span>
+                <strong>Pharmacy inventory</strong><small>Batches, quantities, expiry dates</small>
+              </button>
+            </div>
+          </section>
+          <form id="plan-form" class="stack card tracker-panel plan-editor" hidden>
+            <div class="panel-head"><h2 id="plan-heading" tabindex="-1">Review the workbook</h2></div>
+            <div class="setup-fields">
+              <label>Workbook name<input id="plan-title" maxlength="70" required></label>
+              <label>Worksheet name<input id="plan-sheet" maxlength="31" required></label>
+            </div>
+            <fieldset class="stack">
+              <legend>Columns</legend>
+              <div id="plan-columns" class="stack"></div>
+              <button id="add-column" class="secondary" type="button">Add column</button>
+            </fieldset>
+            <button class="primary action-save" type="submit">Create Excel workbook</button>
+          </form>
+        </section>
+        <section id="row-screen" aria-labelledby="active-title" hidden>
+          <div class="card tracker-panel">
+            <div class="panel-head tracker-file-head">
+              <div><h1 id="active-title" tabindex="-1"></h1><p class="muted" id="active-file"></p></div>
+              <a id="tracker-download" class="secondary download"><span aria-hidden="true">↓</span> Download Excel</a>
+            </div>
+            <form id="row-form" class="stack composer">
+              <label for="row-text">Describe one row</label>
+              <textarea id="row-text" rows="3" maxlength="6000" aria-describedby="row-hint" required></textarea>
+              <p id="row-hint" class="muted">Speak or type in any order. You can also enter one column and value per line.</p>
+              <div class="tracker-actions">
+                <button class="primary action-save" type="submit">Extract row details <span aria-hidden="true">→</span></button>
+                <button id="speak-row" class="secondary" type="button" data-dictate="row-text" aria-pressed="false" hidden>Record row</button>
+                <button class="text-button" type="button" data-audio-picker="row-text" hidden>Use audio file</button>
+                <button id="edit-row" class="text-button" type="button">Enter values by column</button>
+              </div>
+            </form>
+          </div>
+          <form id="row-review" class="stack card tracker-panel plan-editor" hidden>
+            <h3 id="review-title" tabindex="-1">Review the row</h3>
+            <p class="muted">Fill what you know and leave the rest blank.</p>
+            <div id="row-values" class="setup-fields"></div>
+            <div class="tracker-actions">
+              <button id="save-row" class="primary action-save" type="submit">Save row to Excel</button>
+              <button id="clear-row" class="text-button" type="button">Clear draft</button>
+            </div>
+          </form>
+          <section id="tracker-history" class="card tracker-panel" aria-labelledby="history-title">
+            <div class="history-heading"><h2 id="history-title">Recent rows</h2><p id="history-count" class="muted"></p></div>
+            <p id="tracker-no-rows" class="muted">Your saved rows appear here.</p>
+            <div id="tracker-table" class="tracker-table" tabindex="0" role="region" aria-label="Recent Excel rows" hidden>
+              <table><thead id="tracker-thead"></thead><tbody id="tracker-tbody"></tbody></table>
+            </div>
+          </section>
+        </section>
+      </div>
+    </div>
+  </main>
+  <input id="audio-picker" type="file" accept=".m4a,.mp4,.mp3,.wav,.webm,.ogg,.flac,audio/*" hidden>
+  <dialog id="install-guide" class="install-guide" aria-labelledby="install-title">
+    <h2 id="install-title">Add Sera to your home screen</h2>
+    <dl>
+      <dt>iPhone or iPad</dt>
+      <dd>Open this page in Safari. Tap Share, choose Add to Home Screen, then tap Add. Turn on Open as Web App if offered.</dd>
+      <dt>Android</dt>
+      <dd>Open this page in Chrome. Open the browser menu and choose Install app or Add to Home screen.</dd>
+    </dl>
+    <button type="button" class="primary action-save" autofocus>Done</button>
+  </dialog>
+</body>
+</html>

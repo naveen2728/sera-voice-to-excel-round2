@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "Sera — Voice to Excel",
+  "short_name": "Sera",
+  "description": "Create Excel trackers and add rows by voice or text.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f2e9",
+  "theme_color": "#153a2e",
+  "icons": [
+    {"src": "/static/sera-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/static/sera-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
