@@ -1,0 +1,23 @@
+name: Docker smoke test
+on: [push]
+
+permissions:
+  contents: read
+
+jobs:
+  clean-start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start Sera without credentials or a .env file
+        run: |
+          test ! -e .env
+          docker compose config --quiet
+          docker compose up --build -d
+          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/ -o /tmp/sera-index.html
+          grep -F 'Try a Telugu example' /tmp/sera-index.html
+          docker compose ps
+      - name: Clean up
+        if: always()
+        run: docker compose down
