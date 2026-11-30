@@ -10,7 +10,7 @@ Run the following command from the repository root.
 
     docker compose up --build
 
-Open http://localhost:8000. On a phone, use the hosted demo at
+Open http://localhost:8000. Docker needs no .env file or API key. On a phone, use the hosted demo at
 https://sera-voice-to-excel-mobile.vercel.app/?demo=video.
 
 ## Try the prototype
